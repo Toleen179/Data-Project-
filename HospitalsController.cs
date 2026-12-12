@@ -1,8 +1,4 @@
-﻿using System;
-using System.IO;
-using System.Linq;
-using System.Text.Json;
-using EmergencyRescueSystem;
+﻿using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using RescueSystem;
 
@@ -12,289 +8,161 @@ namespace EmergencyRescueSystem.Controllers
     [Route("api/[controller]")]
     public class HospitalsController : ControllerBase
     {
-        private static readonly string RescuedCasesFilePath =
-            Path.Combine(AppContext.BaseDirectory, "App_Data", "rescued-cases.json");
-
+        private static readonly string RescuedFile = Path.Combine(AppContext.BaseDirectory, "App_Data", "rescued-cases.json");
         private static readonly object FileLock = new();
+        private static readonly JsonSerializerOptions JsonOpts = new() { WriteIndented = true };
 
-        private readonly SinglyLinkedList _hospitalList;
-        private readonly EmergencyPriorityQueue _priorityQueue;
-        private readonly RequestManager _requestManager;
+        private readonly SinglyLinkedList _hospitals;
+        private readonly EmergencyPriorityQueue _pq;
+        private readonly RequestManager _requests;
 
-        public HospitalsController(
-            SinglyLinkedList hospitalList,
-            EmergencyPriorityQueue priorityQueue,
-            RequestManager requestManager)
+        public HospitalsController(SinglyLinkedList hospitals, EmergencyPriorityQueue pq, RequestManager requests)
         {
-            _hospitalList = hospitalList;
-            _priorityQueue = priorityQueue;
-            _requestManager = requestManager;
+            _hospitals = hospitals;
+            _pq = pq;
+            _requests = requests;
 
-            if (_hospitalList.GetAll().Count == 0)
+            if (_hospitals.GetAll().Count == 0)
             {
-                _hospitalList.AddLast(new Hospital("مستشفى الأزهر الجامعي (دمياط الجديدة)", 1, 18, "دمياط الجديدة", "0572401111", 2));
-                _hospitalList.AddLast(new Hospital("مستشفى دمياط التخصصي", 2, 24, "دمياط", "0572334455", 1));
-                _hospitalList.AddLast(new Hospital("مستشفى المنصورة الجامعي", 3, 30, "الدقهلية", "0502202200", 1));
+                _hospitals.AddLast(new Hospital("مستشفى الأزهر الجامعي (دمياط الجديدة)", 1, 18, "دمياط الجديدة", "0572401111", 2));
+                _hospitals.AddLast(new Hospital("مستشفى دمياط التخصصي", 2, 24, "دمياط", "0572334455", 1));
+                _hospitals.AddLast(new Hospital("مستشفى المنصورة الجامعي", 3, 30, "الدقهلية", "0502202200", 1));
             }
         }
 
-        // ================= 1. المستشفيات (SinglyLinkedList) =================
-
-        [HttpGet]
-        public IActionResult GetAllHospitals()
-        {
-            return Ok(_hospitalList.GetAll());
-        }
+        // 1. المستشفيات (SinglyLinkedList)
+        [HttpGet] public IActionResult GetAllHospitals() => Ok(_hospitals.GetAll());
 
         [HttpGet("{id:int}")]
         public IActionResult GetHospitalById(int id)
         {
-            var hospital = _hospitalList.Search(id);
-            if (hospital == null)
-                return NotFound(new { message = "المستشفى غير موجود" });
-
-            return Ok(hospital);
+            var h = _hospitals.Search(id);
+            return h == null ? NotFound(new { message = "المستشفى غير موجود" }) : Ok(h);
         }
 
         [HttpPost]
         public IActionResult AddHospital([FromBody] CreateHospitalDto dto)
         {
-            var hospital = new Hospital(
-                dto.Name,
-                dto.Id,
-                dto.AvailableBeds,
-                dto.Location,
-                dto.PhoneNumber,
-                dto.LocationNodeId
-            );
-
-            if (dto.AddFirst)
-                _hospitalList.AddFirst(hospital);
-            else
-                _hospitalList.AddLast(hospital);
-
-            return CreatedAtAction(nameof(GetHospitalById), new { id = hospital.Id }, hospital);
+            var h = new Hospital(dto.Name, dto.Id, dto.AvailableBeds, dto.Location, dto.PhoneNumber, dto.LocationNodeId);
+            if (dto.AddFirst) _hospitals.AddFirst(h); else _hospitals.AddLast(h);
+            return CreatedAtAction(nameof(GetHospitalById), new { id = h.Id }, h);
         }
 
         [HttpPut("{id:int}")]
-        public IActionResult UpdateHospital(int id, [FromBody] UpdateHospitalDto dto)
-        {
-            bool updated = _hospitalList.Update(id, dto.Name, dto.Location, dto.AvailableBeds, dto.PhoneNumber, dto.LocationNodeId);
-            if (!updated)
-                return NotFound(new { message = "تعذر التحديث؛ المستشفى غير موجود" });
-
-            return Ok(new { message = "تم تحديث بيانات المستشفى بنجاح" });
-        }
+        public IActionResult UpdateHospital(int id, [FromBody] UpdateHospitalDto dto) =>
+            _hospitals.Update(id, dto.Name, dto.Location, dto.AvailableBeds, dto.PhoneNumber, dto.LocationNodeId)
+                ? Ok(new { message = "تم تحديث بيانات المستشفى بنجاح" }) : NotFound(new { message = "المستشفى غير موجود" });
 
         [HttpDelete("{id:int}")]
-        public IActionResult DeleteHospital(int id)
-        {
-            bool deleted = _hospitalList.Delete(id);
-            if (!deleted)
-                return NotFound(new { message = "تعذر الحذف؛ المستشفى غير موجود" });
+        public IActionResult DeleteHospital(int id) =>
+            _hospitals.Delete(id) ? Ok(new { message = "تم حذف المستشفى بنجاح" }) : NotFound(new { message = "المستشفى غير موجود" });
 
-            return Ok(new { message = "تم حذف المستشفى بنجاح" });
-        }
-
-        // ================= 2. بلاغات الطوارئ والأولوية =================
-
-        [HttpGet("requests")]
-        public IActionResult GetAllRequests()
-        {
-            return Ok(_requestManager.GetAll());
-        }
-
-        [HttpGet("requests/waiting")]
-        public IActionResult GetWaitingRequests()
-        {
-            return Ok(_requestManager.GetWaiting());
-        }
-
+        // 2. البلاغات وطابور الأولوية (PriorityQueue)
+        [HttpGet("requests")] public IActionResult GetAllRequests() => Ok(_requests.GetAll());
+        [HttpGet("requests/waiting")] public IActionResult GetWaitingRequests() => Ok(_requests.GetWaiting());
         [HttpGet("requests/priority-queue")]
-        public IActionResult GetPriorityQueueItems()
-        {
-            var items = _priorityQueue.GetAll().Select(x => new
-            {
-                x.RequestId,
-                x.Priority,
-                x.PriorityName
-            });
-            return Ok(items);
-        }
+        public IActionResult GetPriorityQueueItems() =>
+            Ok(_pq.GetAll().Select(x => new { x.RequestId, x.Priority, x.PriorityName }));
 
         [HttpPost("requests")]
         public IActionResult AddEmergencyRequest([FromBody] CreateEmergencyRequestDto dto)
         {
-            var req = _requestManager.AddRequest(
-                dto.PatientName,
-                dto.Location,
-                dto.CaseType,
-                dto.Severity,
-                dto.BloodType,
-                dto.EstimatedMinutes
-            );
-
-            _priorityQueue.Enqueue(req.Id, req.Severity);
-
-            return Ok(new
-            {
-                message = "تم تسجيل بلاغ الطوارئ وإضافته لطابور الأولوية",
-                request = req
-            });
+            var req = _requests.AddRequest(dto.PatientName, dto.Location, dto.CaseType, dto.Severity, dto.BloodType, dto.EstimatedMinutes);
+            _pq.Enqueue(req.Id, req.Severity);
+            return Ok(new { message = "تم تسجيل بلاغ الطوارئ وإضافته لطابور الأولوية", request = req });
         }
 
         [HttpPost("requests/dispatch-next")]
         public IActionResult DispatchNext()
         {
-            int? nextId = _priorityQueue.Dequeue();
-            if (nextId == null)
-                return BadRequest(new { message = "لا توجد حالات منتظرة في طابور الأولوية" });
+            int? nextId = _pq.Dequeue();
+            if (nextId == null) return BadRequest(new { message = "لا توجد حالات منتظرة" });
 
-            var req = _requestManager.SearchById(nextId.Value);
-            if (req == null)
-                return NotFound(new { message = "بيانات البلاغ غير موجودة" });
+            var req = _requests.SearchById(nextId.Value);
+            if (req == null) return NotFound(new { message = "بيانات البلاغ غير موجودة" });
 
             req.Status = "Processing";
-
             bool isCritical = req.Severity == 1;
-            var operatingRoomOrder = new
-            {
-                OrderId = $"OR-{req.Id}",
-                RequestId = req.Id,
-                PatientName = req.PatientName,
-                BloodType = req.BloodType,
-                Severity = req.Severity,
-                IsCritical = isCritical,
-                EstimatedMinutes = req.EstimatedMinutes,
-                OperatingRoomAlert = isCritical
-                    ? $"🚨 حالة حرجة: تجهيز فوري لغرفة العمليات وتحضير أكياس دم ({req.BloodType}) خلال {req.EstimatedMinutes} دقيقة!"
-                    : $"تجهيز غرفة العمليات لاستقبال المريض مع تأكيد فصيلة الدم ({req.BloodType})."
-            };
 
             return Ok(new
             {
                 message = "تم إخراج الإسعاف وإرسال أمر تجهيز غرفة العمليات",
                 dispatchedRequest = req,
-                operatingRoomOrder
+                operatingRoomOrder = new
+                {
+                    OrderId = $"OR-{req.Id}",
+                    RequestId = req.Id,
+                    req.PatientName,
+                    req.BloodType,
+                    req.Severity,
+                    IsCritical = isCritical,
+                    req.EstimatedMinutes,
+                    OperatingRoomAlert = isCritical
+                        ? $"🚨 حالة حرجة: تجهيز فوري لغرفة العمليات وتحضير أكياس دم ({req.BloodType}) خلال {req.EstimatedMinutes} دقيقة!"
+                        : $"تجهيز غرفة العمليات لاستقبال المريض مع تأكيد فصيلة الدم ({req.BloodType})."
+                }
             });
         }
 
         [HttpPost("requests/{id:int}/enter-or")]
         public IActionResult ConfirmEnteredOperatingRoom(int id)
         {
-            var req = _requestManager.SearchById(id);
-            if (req == null)
-                return NotFound(new { message = "البلاغ غير موجود" });
+            var req = _requests.SearchById(id);
+            if (req == null) return NotFound(new { message = "البلاغ غير موجود" });
 
-            _requestManager.MarkEnteredOperatingRoom(id);
-
-            return Ok(new
-            {
-                arrivalMessage = $"✅ تم وصول المريض ({req.PatientName} • فصيلة الدم: {req.BloodType}) ودخل غرفة العمليات، وتم تسجيله ضمن حالات تم إنقاذها.",
-                request = req
-            });
+            _requests.MarkEnteredOperatingRoom(id);
+            return Ok(new { arrivalMessage = $"✅ تم وصول المريض ({req.PatientName} • فصيلة الدم: {req.BloodType}) ودخل غرفة العمليات.", request = req });
         }
 
-        // ================= 3. حفظ واسترجاع حالات تم إنقاذها (JSON) =================
-
+        // 3. حفظ واسترجاع الحالات (JSON)
         [HttpGet("rescued-cases")]
         public IActionResult GetRescuedCases()
         {
             lock (FileLock)
             {
-                if (!System.IO.File.Exists(RescuedCasesFilePath))
-                    return Ok(Array.Empty<object>());
-
-                var json = System.IO.File.ReadAllText(RescuedCasesFilePath);
-                if (string.IsNullOrWhiteSpace(json))
-                    return Ok(Array.Empty<object>());
-
-                return Content(json, "application/json");
+                if (!System.IO.File.Exists(RescuedFile)) return Ok(Array.Empty<object>());
+                var json = System.IO.File.ReadAllText(RescuedFile);
+                return string.IsNullOrWhiteSpace(json) ? Ok(Array.Empty<object>()) : Content(json, "application/json");
             }
         }
 
         [HttpPost("rescued-cases")]
-        public IActionResult SaveRescuedCases([FromBody] JsonElement rescuedCases)
+        public IActionResult SaveRescuedCases([FromBody] JsonElement cases)
         {
             lock (FileLock)
             {
-                var folderPath = Path.GetDirectoryName(RescuedCasesFilePath)!;
-                Directory.CreateDirectory(folderPath);
-
-                var formattedJson = JsonSerializer.Serialize(rescuedCases, new JsonSerializerOptions
-                {
-                    WriteIndented = true
-                });
-
-                System.IO.File.WriteAllText(RescuedCasesFilePath, formattedJson);
-                return Ok(new { message = "تم حفظ حالات تم إنقاذها في ملف JSON بنجاح" });
+                Directory.CreateDirectory(Path.GetDirectoryName(RescuedFile)!);
+                System.IO.File.WriteAllText(RescuedFile, JsonSerializer.Serialize(cases, JsonOpts));
+                return Ok(new { message = "تم الحفظ بنجاح" });
             }
         }
 
-        // ================= 4. الخريطة وأقصر مسار (Graph + Dijkstra) =================
-
+        // 4. الخريطة وأقصر مسار (Graph + Dijkstra)
         [HttpGet("route/nearest-hospital")]
         public IActionResult GetNearestHospital([FromQuery] string city, [FromQuery] string from, [FromQuery] string lang = "ar")
         {
             Graph.Language = lang == "en" ? "en" : "ar";
-            var graph = CityMaps.GetCity(city);
-            var result = graph.NearestHospital(from);
-
-            if (!result.Found)
-                return NotFound(new { message = "لم يتم العثور على مسار لأقرب مستشفى" });
-
-            return Ok(result);
+            var res = CityMaps.GetCity(city).NearestHospital(from);
+            return res.Found ? Ok(res) : NotFound(new { message = "لم يتم العثور على مسار" });
         }
 
         [HttpGet("route/shortest")]
         public IActionResult GetShortestPath([FromQuery] string city, [FromQuery] string from, [FromQuery] string to, [FromQuery] string lang = "ar")
         {
             Graph.Language = lang == "en" ? "en" : "ar";
-            var graph = CityMaps.GetCity(city);
-            var result = graph.ShortestPath(from, to);
-
-            if (!result.Found)
-                return NotFound(new { message = "لم يتم العثور على مسار بين النقطتين" });
-
-            return Ok(result);
+            var res = CityMaps.GetCity(city).ShortestPath(from, to);
+            return res.Found ? Ok(res) : NotFound(new { message = "لم يتم العثور على مسار" });
         }
 
         [HttpPost("route/reset-traffic")]
         public IActionResult ResetCityTraffic([FromQuery] string city)
         {
-            var graph = CityMaps.GetCity(city);
-            graph.ResetTraffic();
-            return Ok(new { message = "تم تصفير الزحام وإعادة أوزان الطرق الأصلية" });
+            CityMaps.GetCity(city).ResetTraffic();
+            return Ok(new { message = "تم تصفير الزحام" });
         }
     }
 
-    public class CreateHospitalDto
-    {
-        public string Name { get; set; } = string.Empty;
-        public int Id { get; set; }
-        public int AvailableBeds { get; set; }
-        public string Location { get; set; } = string.Empty;
-        public string PhoneNumber { get; set; } = string.Empty;
-        public int LocationNodeId { get; set; }
-        public bool AddFirst { get; set; } = false;
-    }
-
-    public class UpdateHospitalDto
-    {
-        public string Name { get; set; } = string.Empty;
-        public string Location { get; set; } = string.Empty;
-        public int AvailableBeds { get; set; }
-        public string PhoneNumber { get; set; } = string.Empty;
-        public int? LocationNodeId { get; set; }
-    }
-
-    public class CreateEmergencyRequestDto
-    {
-        public string PatientName { get; set; } = string.Empty;
-        public string Location { get; set; } = string.Empty;
-        public string CaseType { get; set; } = "Emergency";
-        public int Severity { get; set; } = 1;
-        public string BloodType { get; set; } = "O+";
-        public int EstimatedMinutes { get; set; } = 3;
-    }
+    public record CreateHospitalDto(string Name, int Id, int AvailableBeds, string Location, string PhoneNumber, int LocationNodeId, bool AddFirst = false);
+    public record UpdateHospitalDto(string Name, string Location, int AvailableBeds, string PhoneNumber, int? LocationNodeId);
+    public record CreateEmergencyRequestDto(string PatientName, string Location, string CaseType = "Emergency", int Severity = 1, string BloodType = "O+", int EstimatedMinutes = 3);
 }

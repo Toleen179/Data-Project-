@@ -15,7 +15,6 @@
                 <p data-i18n="appSubtitle">Emergency Rescue Finder System • Multi-Governorate Network</p>
             </div>
         </div>
-
         <div class="top-controls">
             <select id="govSelect" class="gov-select" onchange="changeGovernorate()">
                 <option value="damietta" selected>دمياط ودمياط الجديدة</option>
@@ -24,81 +23,38 @@
                 <option value="dakahlia">الدقهلية</option>
                 <option value="alex">الإسكندرية</option>
             </select>
-
-            <button id="simBtn" class="btn btn-outline" onclick="toggleSimulation()">
-                <span>⚡</span>
-                <span data-i18n="autoSim">محاكاة تلقائية</span>
-            </button>
-
-            <button class="btn btn-outline" onclick="toggleTheme()">
-                <span id="themeIcon">☀️</span>
-                <span data-i18n="themeBtn">تبديل المظهر</span>
-            </button>
-
-            <button class="btn btn-outline" onclick="toggleLanguage()">
-                <span>🌐</span>
-                <span id="langLabel">English</span>
-            </button>
+            <button id="simBtn" class="btn btn-outline" onclick="toggleSimulation()"><span>⚡</span><span data-i18n="autoSim">محاكاة تلقائية</span></button>
+            <button class="btn btn-outline" onclick="toggleTheme()"><span id="themeIcon">☀️</span><span data-i18n="themeBtn">تبديل المظهر</span></button>
+            <button class="btn btn-outline" onclick="toggleLanguage()"><span>🌐</span><span id="langLabel">English</span></button>
         </div>
     </header>
 
     <section class="stats-grid">
-        <div class="stat-card critical">
-            <div class="stat-label" data-i18n="statCritical">حالات طوارئ حرجة</div>
-            <div class="stat-value" id="criticalCount">0</div>
-        </div>
-        <div class="stat-card normal">
-            <div class="stat-label" data-i18n="statNormal">حالات عادية / مستقرة</div>
-            <div class="stat-value" id="normalCount">0</div>
-        </div>
-        <div class="stat-card fleet">
-            <div class="stat-label" data-i18n="statFleet">سيارات إسعاف جاهزة</div>
-            <div class="stat-value" id="fleetCount">0</div>
-        </div>
-        <div class="stat-card completed">
-            <div class="stat-label" data-i18n="statCompleted">حالات تم إنقاذها (Linked List)</div>
-            <div class="stat-value" id="historyCount">0</div>
-        </div>
+        <div class="stat-card critical"><div class="stat-label" data-i18n="statCritical">حالات طوارئ حرجة</div><div class="stat-value" id="criticalCount">0</div></div>
+        <div class="stat-card normal"><div class="stat-label" data-i18n="statNormal">حالات عادية / مستقرة</div><div class="stat-value" id="normalCount">0</div></div>
+        <div class="stat-card fleet"><div class="stat-label" data-i18n="statFleet">سيارات إسعاف جاهزة</div><div class="stat-value" id="fleetCount">0</div></div>
+        <div class="stat-card completed"><div class="stat-label" data-i18n="statCompleted">حالات تم إنقاذها</div><div class="stat-value" id="historyCount">0</div></div>
     </section>
 
     <nav class="tabs-bar">
-        <button class="tab-btn active" onclick="switchTab('overview', this)" data-i18n="tabOverview">
-            🗺️ غرفة العمليات والخريطة
-        </button>
-        <button class="tab-btn" onclick="switchTab('fleet', this)" data-i18n="tabFleet">
-            🚑 أسطول الإسعاف (Queue)
-        </button>
-        <button class="tab-btn" onclick="switchTab('history', this)" data-i18n="tabHistory">
-            📋 سجل الحالات (Linked List)
-        </button>
+        <button class="tab-btn active" onclick="switchTab('overview', this)" data-i18n="tabOverview">🗺️ غرفة العمليات والخريطة</button>
+        <button class="tab-btn" onclick="switchTab('fleet', this)" data-i18n="tabFleet">🚑 أسطول الإسعاف</button>
+        <button class="tab-btn" onclick="switchTab('history', this)" data-i18n="tabHistory">📋 سجل الحالات</button>
     </nav>
 
     <main>
-        <!-- Tab 1: Command Map & Dispatch -->
         <section id="tab-overview" class="tab-section active">
             <div class="workspace-grid">
                 <div class="card map-card">
                     <div class="card-header">
-                        <div>
-                            <h2 id="currentGovTitle">خريطة دمياط ودمياط الجديدة</h2>
-                        </div>
-                        <div class="card-badges">
-                            <span class="pill-badge">Weighted Graph + Dijkstra</span>
-                            <button class="btn btn-sm btn-outline" onclick="resetRoads()" data-i18n="resetRoads">
-                                🔄 تصفير الزحام
-                            </button>
-                        </div>
+                        <h2 id="currentGovTitle">خريطة دمياط ودمياط الجديدة</h2>
+                        <button class="btn btn-sm btn-outline" onclick="resetRoads()" data-i18n="resetRoads">🔄 تصفير الزحام</button>
                     </div>
-
                     <div id="routeBanner" class="route-banner">
                         <span id="routeText">اختر منطقة أو أضف بلاغاً لعرض أقصر مسار</span>
                         <strong id="routeEta">--</strong>
                     </div>
-
-                    <div class="map-canvas-wrap">
-                        <svg id="cityMap" viewBox="0 0 600 410" class="city-map"></svg>
-                    </div>
-
+                    <div class="map-canvas-wrap"><svg id="cityMap" viewBox="0 0 600 410" class="city-map"></svg></div>
                     <div class="legend-row">
                         <span><i class="dot hospital"></i> <span data-i18n="legHospital">مستشفى (Hospital)</span></span>
                         <span><i class="dot district"></i> <span data-i18n="legDistrict">حي / منطقة (District)</span></span>
@@ -110,41 +66,24 @@
 
                 <div class="right-column">
                     <div class="card">
-                        <div class="card-header">
-                            <h2 data-i18n="newReportTitle">تسجيل بلاغ طوارئ جديد</h2>
-                            <span class="pill-badge">Min-Heap Priority Queue</span>
-                        </div>
-
+                        <div class="card-header"><h2 data-i18n="newReportTitle">تسجيل بلاغ طوارئ جديد</h2></div>
                         <div class="form-grid">
-                            <div class="form-group">
-                                <label data-i18n="lblPatient">اسم الحالة / المريض</label>
-                                <input id="patientInput" type="text" placeholder="مثال: سارة محمود" />
-                            </div>
-
-                            <div class="form-group">
-                                <label data-i18n="lblLocation">المنطقة / الحي</label>
-                                <select id="locationSelect"></select>
-                            </div>
-
-                            <div class="form-group">
-                                <label>رقم الموبايل</label>
-                                <input id="phoneInput" type="text" placeholder="مثال: 01012345678" />
-                            </div>
-
+                            <div class="form-group"><label data-i18n="lblPatient">اسم الحالة / المريض</label><input id="patientInput" type="text" placeholder="مثال: سارة محمود" /></div>
+                            <div class="form-group"><label data-i18n="lblLocation">المنطقة / الحي</label><select id="locationSelect"></select></div>
+                            <div class="form-group"><label>رقم الموبايل</label><input id="phoneInput" type="text" placeholder="مثال: 01012345678" /></div>
                             <div class="form-group">
                                 <label>فصيلة الدم</label>
                                 <select id="bloodSelect">
-                                    <option value="O+">O+</option>
-                                    <option value="O-">O-</option>
-                                    <option value="A+">A+</option>
-                                    <option value="A-">A-</option>
-                                    <option value="B+">B+</option>
-                                    <option value="B-">B-</option>
-                                    <option value="AB+">AB+</option>
-                                    <option value="AB-">AB-</option>
+                                    <option>O+</option>
+                                    <option>O-</option>
+                                    <option>A+</option>
+                                    <option>A-</option>
+                                    <option>B+</option>
+                                    <option>B-</option>
+                                    <option>AB+</option>
+                                    <option>AB-</option>
                                 </select>
                             </div>
-
                             <div class="form-group full-width">
                                 <label data-i18n="lblSeverity">درجة الخطورة (الأولوية)</label>
                                 <select id="severitySelect">
@@ -154,57 +93,38 @@
                                 </select>
                             </div>
                         </div>
-
                         <div class="actions-row">
-                            <button class="btn btn-primary" onclick="addNewCase()" data-i18n="btnAddCase">
-                                ➕ إضافة لطابور الأولوية
-                            </button>
-                            <button id="dispatchBtn" class="btn btn-success" onclick="dispatchHighestPriority()" data-i18n="btnDispatch">
-                                🚑 إرسال إسعاف للأعلى أولوية
-                            </button>
+                            <button class="btn btn-primary" onclick="addNewCase()" data-i18n="btnAddCase">➕ إضافة لطابور الأولوية</button>
+                            <button id="dispatchBtn" class="btn btn-success" onclick="dispatchHighestPriority()" data-i18n="btnDispatch">🚑 إرسال إسعاف للأعلى أولوية</button>
                         </div>
-
                         <div id="liveDispatchStatus" class="dispatch-status-box"></div>
                         <div id="arrivalMessageBox" class="arrival-toast" style="display: none;"></div>
                     </div>
 
                     <div class="card or-command-card" id="orCommandCard">
-                        <div class="card-header">
-                            <div>
-                                <h3>🏥 أوامر تجهيز غرفة العمليات</h3>
-                                <small class="muted-note">تنبيه فوري عند خروج الإسعاف مع إبراز فصيلة الدم للحالات الحرجة</small>
-                            </div>
-                            <span class="badge" id="orOrdersBadge">0</span>
-                        </div>
+                        <div class="card-header"><h3>🏥 أوامر تجهيز غرفة العمليات</h3><span class="badge" id="orOrdersBadge">0</span></div>
                         <div id="orOrdersList" class="or-orders-list"></div>
                     </div>
 
                     <div class="card">
-                        <div class="card-header">
-                            <h2 data-i18n="pqTitle">طابور الأولوية المباشر</h2>
-                            <span class="badge" id="pqCountBadge">0</span>
-                        </div>
+                        <div class="card-header"><h2 data-i18n="pqTitle">طابور الأولوية المباشر</h2><span class="badge" id="pqCountBadge">0</span></div>
                         <div id="priorityQueueList" class="queue-list"></div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Tab 2: Fleet -->
         <section id="tab-fleet" class="tab-section">
             <div class="card">
                 <div class="card-header">
                     <h2 data-i18n="fleetTitle">أسطول الإسعاف</h2>
-                    <button class="btn btn-primary" onclick="addAmbulanceUnit()" data-i18n="btnAddAmb">
-                        ➕ إضافة وحدة إسعاف
-                    </button>
+                    <button class="btn btn-primary" onclick="addAmbulanceUnit()" data-i18n="btnAddAmb">➕ إضافة وحدة إسعاف</button>
                 </div>
                 <p class="muted-note" data-i18n="fleetDesc"></p>
                 <div id="ambulanceQueueContainer" class="fleet-grid"></div>
             </div>
         </section>
 
-        <!-- Tab 3: History -->
         <section id="tab-history" class="tab-section">
             <div class="card">
                 <div class="card-header">
@@ -215,7 +135,6 @@
             </div>
         </section>
     </main>
-
     <script src="Script.js"></script>
 </body>
 </html>

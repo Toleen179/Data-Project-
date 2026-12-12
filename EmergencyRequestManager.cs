@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-
-// تصميم طلب النجدة الواحد والمعلومات المرتبطة به
-public class EmergencyRequest
+﻿public class EmergencyRequest
 {
     public int Id { get; set; }
     public string PatientName { get; set; } = string.Empty;
@@ -13,29 +8,18 @@ public class EmergencyRequest
     public string BloodType { get; set; } = "O+";
     public int EstimatedMinutes { get; set; } = 3;
     public DateTime Time { get; set; }
-    public string Status { get; set; } = "Waiting"; // Waiting -> Processing -> EnteredOR
+    public string Status { get; set; } = "Waiting";
 }
 
-// مدير الطلبات: طابور أولوية للحالات + مصفوفة لحفظ كل الطلبات والبحث بالـ ID
 public class RequestManager
 {
-    private readonly PriorityQueue<EmergencyRequest, (int Severity, int Id)> priorityQueue = new();
-    private EmergencyRequest[] requestsArray = new EmergencyRequest[100];
-    private int count = 0;
-    private int nextId = 1;
+    private readonly PriorityQueue<EmergencyRequest, (int Severity, int Id)> pq = new();
+    private EmergencyRequest[] arr = new EmergencyRequest[100];
+    private int count = 0, nextId = 1;
 
-    public EmergencyRequest AddRequest(
-        string name,
-        string location,
-        string caseType,
-        int severity = 3,
-        string bloodType = "O+",
-        int estimatedMinutes = 3)
+    public EmergencyRequest AddRequest(string name, string location, string caseType, int severity = 3, string blood = "O+", int mins = 3)
     {
-        if (count >= requestsArray.Length)
-        {
-            Array.Resize(ref requestsArray, requestsArray.Length * 2);
-        }
+        if (count >= arr.Length) Array.Resize(ref arr, arr.Length * 2);
 
         var req = new EmergencyRequest
         {
@@ -44,23 +28,19 @@ public class RequestManager
             Location = location,
             CaseType = caseType,
             Severity = Math.Clamp(severity, 1, 3),
-            BloodType = string.IsNullOrWhiteSpace(bloodType) ? "O+" : bloodType.Trim(),
-            EstimatedMinutes = Math.Max(1, estimatedMinutes),
-            Time = DateTime.Now,
-            Status = "Waiting"
+            BloodType = string.IsNullOrWhiteSpace(blood) ? "O+" : blood.Trim(),
+            EstimatedMinutes = Math.Max(1, mins),
+            Time = DateTime.Now
         };
 
-        priorityQueue.Enqueue(req, (req.Severity, req.Id));
-        requestsArray[count++] = req;
-        return req;
+        pq.Enqueue(req, (req.Severity, req.Id));
+        return arr[count++] = req;
     }
 
     public EmergencyRequest? ProcessNext()
     {
-        if (priorityQueue.Count == 0)
-            return null;
-
-        var req = priorityQueue.Dequeue();
+        if (pq.Count == 0) return null;
+        var req = pq.Dequeue();
         req.Status = "Processing";
         return req;
     }
@@ -68,36 +48,25 @@ public class RequestManager
     public bool MarkEnteredOperatingRoom(int id)
     {
         var req = SearchById(id);
-        if (req == null)
-            return false;
-
+        if (req == null) return false;
         req.Status = "EnteredOR";
         return true;
     }
 
-    public EmergencyRequest[] GetWaiting()
-    {
-        return priorityQueue.UnorderedItems
-            .Select(x => x.Element)
-            .OrderBy(r => r.Severity)
-            .ThenBy(r => r.Id)
-            .ToArray();
-    }
+    public EmergencyRequest[] GetWaiting() =>
+        pq.UnorderedItems.Select(x => x.Element).OrderBy(r => r.Severity).ThenBy(r => r.Id).ToArray();
 
     public EmergencyRequest[] GetAll()
     {
-        var result = new EmergencyRequest[count];
-        Array.Copy(requestsArray, result, count);
-        return result;
+        var res = new EmergencyRequest[count];
+        Array.Copy(arr, res, count);
+        return res;
     }
 
     public EmergencyRequest? SearchById(int id)
     {
         for (int i = 0; i < count; i++)
-        {
-            if (requestsArray[i].Id == id)
-                return requestsArray[i];
-        }
+            if (arr[i].Id == id) return arr[i];
         return null;
     }
 }

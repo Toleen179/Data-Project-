@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-
-namespace EmergencyRescueSystem
+﻿namespace EmergencyRescueSystem
 {
     public class PriorityNode
     {
@@ -23,79 +20,43 @@ namespace EmergencyRescueSystem
 
         public bool Enqueue(int requestId, int priority)
         {
-            if (priority < 1 || priority > 3)
-            {
-                return false;
-            }
-
-            PriorityNode newNode = new PriorityNode(requestId, priority);
+            if (priority < 1 || priority > 3) return false;
+            var node = new PriorityNode(requestId, priority);
 
             if (head == null || priority < head.Priority)
             {
-                newNode.Next = head;
-                head = newNode;
-            }
-            else
-            {
-                PriorityNode current = head;
-
-                while (current.Next != null && current.Next.Priority <= priority)
-                {
-                    current = current.Next;
-                }
-
-                newNode.Next = current.Next;
-                current.Next = newNode;
+                node.Next = head;
+                head = node;
+                return true;
             }
 
+            var curr = head;
+            while (curr.Next != null && curr.Next.Priority <= priority)
+                curr = curr.Next;
+
+            node.Next = curr.Next;
+            curr.Next = node;
             return true;
         }
 
         public int? Dequeue()
         {
-            if (head == null)
-                return null;
-
-            int requestId = head.RequestId;
+            if (head == null) return null;
+            int id = head.RequestId;
             head = head.Next;
-            return requestId;
+            return id;
         }
 
-        public (int RequestId, int Priority)? Peek()
-        {
-            if (head == null)
-                return null;
-
-            return (head.RequestId, head.Priority);
-        }
+        public (int RequestId, int Priority)? Peek() => head == null ? null : (head.RequestId, head.Priority);
+        public bool IsEmpty() => head == null;
+        public string GetPriorityName(int p) => p switch { 1 => "High", 2 => "Medium", _ => "Low" };
 
         public List<(int RequestId, int Priority, string PriorityName)> GetAll()
         {
-            var result = new List<(int RequestId, int Priority, string PriorityName)>();
-            PriorityNode? current = head;
-
-            while (current != null)
-            {
-                result.Add((current.RequestId, current.Priority, GetPriorityName(current.Priority)));
-                current = current.Next;
-            }
-
-            return result;
-        }
-
-        public bool IsEmpty()
-        {
-            return head == null;
-        }
-
-        public string GetPriorityName(int priority)
-        {
-            return priority switch
-            {
-                1 => "High",
-                2 => "Medium",
-                _ => "Low"
-            };
+            var list = new List<(int, int, string)>();
+            for (var c = head; c != null; c = c.Next)
+                list.Add((c.RequestId, c.Priority, GetPriorityName(c.Priority)));
+            return list;
         }
     }
 }

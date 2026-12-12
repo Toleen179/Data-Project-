@@ -37,23 +37,30 @@ body {
     padding: 18px;
 }
 
-.topbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 14px;
-    flex-wrap: wrap;
+.topbar, .card, .stat-card {
     background: var(--bg-card);
     border: 1px solid var(--border-soft);
     border-radius: 16px;
+}
+
+.topbar, .card-header, .route-banner, .case-card, .or-order-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.topbar {
     padding: 14px 18px;
     margin-bottom: 16px;
 }
 
-.brand-block {
+.brand-block, .top-controls, .actions-row, .case-actions, .tabs-bar {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
+    flex-wrap: wrap;
 }
 
 .brand-icon {
@@ -64,22 +71,12 @@ body {
     font-size: 1.3rem;
 }
 
-.brand-block p {
-    font-size: 0.82rem;
+.brand-block p, .muted-note, .stat-label {
+    font-size: 0.83rem;
     color: var(--text-muted);
 }
 
-.top-controls {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-}
-
-.gov-select,
-.form-group input,
-.form-group select,
-.search-input {
+.gov-select, .form-group input, .form-group select, .search-input {
     background: var(--bg-elevated);
     color: var(--text-primary);
     border: 1px solid var(--border-soft);
@@ -138,15 +135,8 @@ body {
 }
 
 .stat-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border-soft);
     border-radius: 14px;
     padding: 14px 16px;
-}
-
-.stat-label {
-    font-size: 0.85rem;
-    color: var(--text-muted);
 }
 
 .stat-value {
@@ -156,9 +146,6 @@ body {
 }
 
 .tabs-bar {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
     margin-bottom: 16px;
 }
 
@@ -198,55 +185,51 @@ body {
     }
 }
 
-.right-column {
+.right-column, .or-orders-list, .queue-list {
     display: flex;
     flex-direction: column;
+    gap: 12px;
+}
+
+.right-column {
     gap: 16px;
 }
 
 .card {
-    background: var(--bg-card);
-    border: 1px solid var(--border-soft);
-    border-radius: 16px;
     padding: 16px;
 }
 
 .card-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
     margin-bottom: 14px;
-    flex-wrap: wrap;
 }
 
-.card-badges {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.pill-badge,
-.badge {
-    background: var(--bg-elevated);
-    color: var(--pink-light);
-    border: 1px solid var(--border-soft);
+.badge, .severity-pill, .amb-status, .blood-alert-tag {
     border-radius: 999px;
     padding: 4px 10px;
     font-size: 0.78rem;
     font-weight: 700;
 }
 
-.route-banner {
+.badge, .severity-pill {
+    background: var(--bg-elevated);
+    color: var(--pink-light);
+    border: 1px solid var(--border-soft);
+}
+
+.severity-pill {
+    background: var(--bg-card);
+    color: var(--text-primary);
+}
+
+.route-banner, .dispatch-status-box, .or-order-item, .case-card, .amb-card, .ll-node {
     background: var(--bg-elevated);
     border: 1px solid var(--border-soft);
     border-radius: 12px;
-    padding: 10px 14px;
+    padding: 12px 14px;
+}
+
+.route-banner {
     margin-bottom: 12px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
     font-size: 0.88rem;
 }
 
@@ -294,23 +277,19 @@ body {
     stroke: var(--border-soft);
 }
 
-.road-weight-text {
+.road-weight-text, .node-label {
     fill: var(--text-primary);
     font-size: 11px;
     font-weight: 700;
     text-anchor: middle;
+}
+
+.road-weight-text {
     dominant-baseline: central;
 }
 
 .node-circle {
     cursor: pointer;
-}
-
-.node-label {
-    fill: var(--text-primary);
-    font-size: 11px;
-    font-weight: 700;
-    text-anchor: middle;
 }
 
 .legend-row {
@@ -379,33 +358,27 @@ body {
     }
 
 .actions-row {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
     margin-top: 14px;
 }
 
 .dispatch-status-box {
     margin-top: 12px;
-    padding: 10px 12px;
-    border-radius: 10px;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-soft);
     font-size: 0.83rem;
     line-height: 1.6;
 }
 
-.or-orders-list {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+.arrival-toast {
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid var(--green-normal);
+    color: #a7f3d0;
 }
 
 .or-order-item {
-    border-radius: 12px;
-    padding: 12px 14px;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-soft);
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -416,19 +389,7 @@ body {
         background: rgba(239, 68, 68, 0.14);
     }
 
-.or-order-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-
 .blood-alert-tag {
-    font-weight: 700;
-    padding: 3px 9px;
-    border-radius: 999px;
-    font-size: 0.8rem;
     background: rgba(236, 72, 153, 0.22);
 }
 
@@ -437,21 +398,7 @@ body {
     color: #fff;
 }
 
-.queue-list {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
 .case-card {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-    padding: 12px 14px;
-    border-radius: 12px;
-    background: var(--bg-elevated);
     border-right: 4px solid var(--pink-primary);
 }
 
@@ -467,21 +414,6 @@ body {
         border-right-color: var(--green-normal);
     }
 
-.case-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.severity-pill {
-    font-size: 0.78rem;
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: var(--bg-card);
-    border: 1px solid var(--border-soft);
-    font-weight: 700;
-}
-
 .fleet-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
@@ -490,10 +422,6 @@ body {
 }
 
 .amb-card {
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-soft);
-    border-radius: 14px;
-    padding: 14px;
     text-align: center;
     display: flex;
     flex-direction: column;
@@ -509,12 +437,7 @@ body {
     }
 
 .amb-status {
-    font-size: 0.76rem;
-    font-weight: 700;
-    padding: 3px 8px;
-    border-radius: 999px;
     background: var(--bg-card);
-    display: inline-block;
     margin: 2px auto;
 }
 
@@ -539,83 +462,5 @@ body {
 
 .ll-node {
     min-width: 210px;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-soft);
-    border-radius: 12px;
-    padding: 12px;
     flex-shrink: 0;
-}
-
-.ll-arrow {
-    font-size: 1.2rem;
-    color: var(--pink-light);
-    flex-shrink: 0;
-}
-
-.ll-null {
-    padding: 8px 12px;
-    border-radius: 10px;
-    background: var(--bg-elevated);
-    font-weight: 800;
-    font-size: 0.8rem;
-    flex-shrink: 0;
-}
-
-.muted-note {
-    color: var(--text-muted);
-    font-size: 0.84rem;
-}
-/* --- غرفة العمليات ورسالة وصول المريض --- */
-.or-orders-list {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.or-order-item {
-    border-radius: 12px;
-    padding: 12px 14px;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-soft);
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-    .or-order-item.or-critical {
-        border-color: var(--red-emergency);
-        background: rgba(239, 68, 68, 0.14);
-    }
-
-.or-order-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-
-.blood-alert-tag {
-    font-weight: 700;
-    padding: 3px 9px;
-    border-radius: 999px;
-    font-size: 0.8rem;
-    background: rgba(236, 72, 153, 0.22);
-}
-
-.or-order-item.or-critical .blood-alert-tag {
-    background: var(--red-emergency);
-    color: #fff;
-}
-
-.arrival-toast {
-    margin-top: 10px;
-    padding: 10px 14px;
-    border-radius: 12px;
-    background: rgba(16, 185, 129, 0.16);
-    border: 1px solid var(--green-normal);
-    color: #a7f3d0;
-    font-size: 0.85rem;
-    font-weight: 700;
-    line-height: 1.5;
 }
