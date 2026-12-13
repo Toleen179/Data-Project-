@@ -1,4 +1,7 @@
-﻿public class Hospital
+using System;
+using System.Collections.Generic;
+
+public class Hospital
 {
     public string Name { get; set; } = string.Empty;
     public int Id { get; set; }
@@ -34,59 +37,105 @@ public class Node
 
 public class SinglyLinkedList
 {
-    private Node? head, tail;
+    private Node? head;
+    private Node? tail;
 
     public void AddFirst(Hospital data)
     {
-        var node = new Node(data) { Next = head };
-        head = node;
-        if (tail == null) tail = node;
+        Node newNode = new Node(data);
+        newNode.Next = head;
+        head = newNode;
+        if (tail == null)
+        {
+            tail = newNode;
+        }
     }
 
     public void AddLast(Hospital data)
     {
-        var node = new Node(data);
-        if (head == null) head = tail = node;
-        else { tail!.Next = node; tail = node; }
+        Node newNode = new Node(data);
+        if (head == null)
+        {
+            head = newNode;
+            tail = newNode;
+        }
+        else
+        {
+            tail!.Next = newNode;
+            tail = newNode;
+        }
     }
 
     public Hospital? Search(int id)
     {
-        for (var c = head; c != null; c = c.Next)
-            if (c.Data.Id == id) return c.Data;
+        Node? current = head;
+        while (current != null)
+        {
+            if (current.Data.Id == id)
+                return current.Data;
+
+            current = current.Next;
+        }
         return null;
     }
 
-    public bool Update(int id, string name, string location, int beds, string phone, int? nodeId = null)
+    public bool Update(int id, string name, string location, int beds, string phoneNumber, int? locationNodeId = null)
     {
-        var h = Search(id);
-        if (h == null) return false;
-        h.Name = name; h.Location = location; h.AvailableBeds = Math.Max(0, beds); h.PhoneNumber = phone;
-        if (nodeId.HasValue) h.LocationNodeId = nodeId.Value;
-        return true;
+        Node? current = head;
+        while (current != null)
+        {
+            if (current.Data.Id == id)
+            {
+                current.Data.Name = name;
+                current.Data.Location = location;
+                current.Data.AvailableBeds = Math.Max(0, beds);
+                current.Data.PhoneNumber = phoneNumber;
+                if (locationNodeId.HasValue)
+                    current.Data.LocationNodeId = locationNodeId.Value;
+                return true;
+            }
+            current = current.Next;
+        }
+        return false;
     }
 
     public bool Delete(int id)
     {
-        if (head == null) return false;
-        if (head.Data.Id == id) { head = head.Next; if (head == null) tail = null; return true; }
+        if (head == null)
+            return false;
 
-        for (var c = head; c.Next != null; c = c.Next)
+        if (head.Data.Id == id)
         {
-            if (c.Next.Data.Id == id)
+            head = head.Next;
+            if (head == null)
+                tail = null;
+            return true;
+        }
+
+        Node? current = head;
+        while (current.Next != null)
+        {
+            if (current.Next.Data.Id == id)
             {
-                c.Next = c.Next.Next;
-                if (c.Next == null) tail = c;
+                current.Next = current.Next.Next;
+                if (current.Next == null)
+                    tail = current;
                 return true;
             }
+            current = current.Next;
         }
         return false;
     }
 
     public List<Hospital> GetAll()
     {
-        var list = new List<Hospital>();
-        for (var c = head; c != null; c = c.Next) list.Add(c.Data);
+        List<Hospital> list = new List<Hospital>();
+        Node? current = head;
+        while (current != null)
+        {
+            list.Add(current.Data);
+            current = current.Next;
+        }
         return list;
     }
-}
+}﻿
