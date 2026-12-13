@@ -1,48 +1,81 @@
-﻿public class EmergencyRequest
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+// Represents a single emergency request and holds all patient details
+public class EmergencyRequest
 {
     public int Id { get; set; }
     public string PatientName { get; set; } = string.Empty;
     public string Location { get; set; } = string.Empty;
     public string CaseType { get; set; } = string.Empty;
-    public int Severity { get; set; } = 3; // 1 = Critical, 2 = Medium, 3 = Normal
-    public string BloodType { get; set; } = "O+";
-    public int EstimatedMinutes { get; set; } = 3;
+    public int Severity { get; set; }
+    public string BloodType { get; set; } = string.Empty;
+    public int EstimatedMinutes { get; set; }
     public DateTime Time { get; set; }
-    public string Status { get; set; } = "Waiting";
+    public string Status { get; set; } = string.Empty;
 }
 
+// Manages incoming emergency requests in arrival order using a FIFO Queue (Member 2)
 public class RequestManager
 {
-    private readonly PriorityQueue<EmergencyRequest, (int Severity, int Id)> pq = new();
-    private EmergencyRequest[] arr = new EmergencyRequest[100];
-    private int count = 0, nextId = 1;
+    private Queue<EmergencyRequest> waitingQueue = new Queue<EmergencyRequest>();
+    private List<EmergencyRequest> allRequests = new List<EmergencyRequest>(); // أضفنا دي لحفظ كل البلاغات
+    private int nextId = 1;
 
-    public EmergencyRequest AddRequest(string name, string location, string caseType, int severity = 3, string blood = "O+", int mins = 3)
+    public EmergencyRequest AddRequest(string name, string location, string caseType, int severity, string bloodType, int estimatedMinutes)
     {
-        if (count >= arr.Length) Array.Resize(ref arr, arr.Length * 2);
+        EmergencyRequest req = new EmergencyRequest();
+        req.Id = nextId;
+        nextId++;
 
-        var req = new EmergencyRequest
-        {
-            Id = nextId++,
-            PatientName = name,
-            Location = location,
-            CaseType = caseType,
-            Severity = Math.Clamp(severity, 1, 3),
-            BloodType = string.IsNullOrWhiteSpace(blood) ? "O+" : blood.Trim(),
-            EstimatedMinutes = Math.Max(1, mins),
-            Time = DateTime.Now
-        };
+        req.PatientName = name;
+        req.Location = location;
+        req.CaseType = caseType;
+        req.Severity = severity;
+        req.BloodType = bloodType;
+        req.EstimatedMinutes = estimatedMinutes;
+        req.Time = DateTime.Now;
+        req.Status = "Waiting";
 
-        pq.Enqueue(req, (req.Severity, req.Id));
-        return arr[count++] = req;
+        waitingQueue.Enqueue(req);
+        allRequests.Add(req); // بنسجل البلاغ هنا كمان عشان نقدر نبحث عنه بالـ Id
+
+        return req;
     }
 
     public EmergencyRequest? ProcessNext()
     {
-        if (pq.Count == 0) return null;
-        var req = pq.Dequeue();
-        req.Status = "Processing";
+        if (waitingQueue.Count == 0)
+        {
+            return null;
+        }
+
+        EmergencyRequest req = waitingQueue.Dequeue();
+        req.Status = "Transferred";
+
         return req;
+    }
+
+    public EmergencyRequest[] GetWaiting()
+    {
+        return waitingQueue.ToArray();
+    }
+
+    public int GetWaitingCount()
+    {
+        return waitingQueue.Count;
+    }
+
+    //علشان ملف الكنترولر لما ينادي عليهم يعرف يوصلهم 
+    public EmergencyRequest[] GetAll()
+    {
+        return allRequests.ToArray();
+    }
+
+    public EmergencyRequest? SearchById(int id)
+    {
+        return allRequests.FirstOrDefault(r => r.Id == id);
     }
 
     public bool MarkEnteredOperatingRoom(int id)
@@ -52,21 +85,4 @@ public class RequestManager
         req.Status = "EnteredOR";
         return true;
     }
-
-    public EmergencyRequest[] GetWaiting() =>
-        pq.UnorderedItems.Select(x => x.Element).OrderBy(r => r.Severity).ThenBy(r => r.Id).ToArray();
-
-    public EmergencyRequest[] GetAll()
-    {
-        var res = new EmergencyRequest[count];
-        Array.Copy(arr, res, count);
-        return res;
-    }
-
-    public EmergencyRequest? SearchById(int id)
-    {
-        for (int i = 0; i < count; i++)
-            if (arr[i].Id == id) return arr[i];
-        return null;
-    }
-}
+}﻿
